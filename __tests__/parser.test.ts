@@ -64,7 +64,7 @@ namespace std {
   const symbols = parser.parseTopLevel();
   expect(symbols[0]).toMatchObject({
     kind: "typeAlias",
-    name: "__c_atexit_handler",
+    name: "⟨c-atexit-handler⟩",
     languageLinkage: "C",
   });
 });
@@ -138,5 +138,18 @@ class D {
         targetType: "C",
       },
     ],
+  });
+});
+
+test("keeps placeholder qualifiers consistent in raw and structured signatures", () => {
+  const code = String.raw`struct F {
+    void operator()() @\cv{}@ @\placeholder{ref}@;
+  };`;
+  const [symbol] = new Parser(new Lexer(code), "<input>").parseTopLevel();
+  expect(symbol).toMatchObject({
+    members: [{
+      raw: "void operator()() ⟨cv⟩ ⟨ref⟩;",
+      cvRef: "⟨cv⟩ ⟨ref⟩",
+    }],
   });
 });

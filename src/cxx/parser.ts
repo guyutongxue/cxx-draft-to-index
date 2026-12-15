@@ -10,7 +10,7 @@ import type {
   Template,
   TemplateParameter,
 } from "../share/types.ts";
-import { resolveLatex } from "./latex.ts";
+import { expositionName, resolveLatex } from "./latex.ts";
 import {
   Lexer,
   type Location,
@@ -253,6 +253,17 @@ interface FunctionQualifierInfo {
   cvPlaceholder: boolean;
   ref: "&" | "&&" | "placeholder" | null;
   noexcept: boolean | ExpressionInfo;
+}
+
+function formatCvRef(qualifiers: FunctionQualifierInfo): string {
+  return [
+    qualifiers.const && "const",
+    qualifiers.volatile && "volatile",
+    qualifiers.cvPlaceholder && expositionName("cv"),
+    qualifiers.ref === "placeholder" ? expositionName("ref") : qualifiers.ref,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 interface ParameterListInfo {
@@ -807,15 +818,7 @@ export class Parser {
           ctor: declarator.function.ctor,
           dtor: declarator.function.dtor,
           virtual: declSpecifier.declSpecifiers.includes("virtual"),
-          cvRef: [
-            declarator.function.qualifiers.const ? "const" : null,
-            declarator.function.qualifiers.volatile ? "volatile" : null,
-            declarator.function.qualifiers.ref === "placeholder"
-              ? "ref"
-              : declarator.function.qualifiers.ref,
-          ]
-            .filter(Boolean)
-            .join(" "),
+          cvRef: formatCvRef(declarator.function.qualifiers),
         };
         if (
           declSpecifier.typeSpecifiers.length === 0 &&
@@ -1022,7 +1025,7 @@ export class Parser {
     const typeString = [
       ...(cvQualifiers.const ? ["const"] : []),
       ...(cvQualifiers.volatile ? ["volatile"] : []),
-      ...(cvQualifiers.placeholder ? ["__cv"] : []),
+      ...(cvQualifiers.placeholder ? [expositionName("cv")] : []),
       ...(constraint ? [constraint] : []),
       ...typeSpecifiers,
       ...(classSpecifier?.id ? [classSpecifier.id.name] : []),
@@ -1191,20 +1194,8 @@ export class Parser {
         if (s.kind === "function") {
           const params = s.parameters.map((p) => p.raw);
           typeInfo += `(${params.join(", ")})`;
-          if (s.qualifiers.const) {
-            typeInfo += " const";
-          }
-          if (s.qualifiers.volatile) {
-            typeInfo += " volatile";
-          }
-          if (s.qualifiers.cvPlaceholder) {
-            typeInfo += ` __cv`;
-          }
-          if (s.qualifiers.ref === "placeholder") {
-            typeInfo += ` __ref`;
-          } else if (s.qualifiers.ref) {
-            typeInfo += ` ${s.qualifiers.ref}`;
-          }
+          const cvRef = formatCvRef(s.qualifiers);
+          if (cvRef) typeInfo += ` ${cvRef}`;
           if (s.qualifiers.noexcept) {
             typeInfo += ` noexcept`;
             if (typeof s.qualifiers.noexcept !== "boolean") {

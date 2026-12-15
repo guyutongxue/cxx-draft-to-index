@@ -61,6 +61,18 @@ test("renders exposition-only replacements inline inside identifiers", () => {
   ).toBe("using int⟨N⟩_t = /* see_below */;");
 });
 
-test("keeps exposition-only replacements prefixed outside identifiers", () => {
-  expect(resolveLaTeXInText(String.raw`@\placeholdernc{N}@`)).toBe("__N");
+test("preserves exposition spelling and ordinary reserved identifiers", () => {
+  expect(
+    resolveLaTeXInText(
+      String.raw`@\defexposconcept{some-name}@ @\exposconceptnc{some-name}@ @\placeholder{some_name}@ __some_name`,
+    ),
+  ).toBe("⟨some-name⟩ ⟨some-name⟩ ⟨some_name⟩ __some_name");
+});
+
+test("keeps template arguments, subscripts and qualifiers distinct", () => {
+  expect(
+    resolveLaTeXInText(
+      String.raw`@\exposid{flag}<N>@ @\exposidnc{flag<N>}@ @$\exposid{envs}_0$@ @\cv{}\itcorr[-1]@ @\placeholder{ref}@`,
+    ),
+  ).toBe("⟨flag⟩<N> ⟨flag⟩<N> ⟨envs⟩_0 ⟨cv⟩ ⟨ref⟩");
 });
