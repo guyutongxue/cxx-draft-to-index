@@ -185,6 +185,10 @@ export function buildSymbolIndex(data: IndexOutput) {
 
 export type SymbolIndex = ReturnType<typeof buildSymbolIndex>;
 
+export function plainName(name: string): string {
+  return name.replace(/⟨([^⟩]+)⟩/g, "$1");
+}
+
 export function searchSymbols(index: SymbolIndex, query: string) {
   const q = query.trim().toLowerCase().replace(/^::/, "");
   const isQualified = q.includes("::");
@@ -193,7 +197,7 @@ export function searchSymbols(index: SymbolIndex, query: string) {
     const name = (
       isQualified ? entry.qualifiedName : displayName(entry.symbol)
     ).toLowerCase();
-    const plain = name.replace(/[⟨⟩]/g, "");
+    const plain = plainName(name);
     if (!plain.includes(q) && !name.includes(q)) continue;
     const rank =
       (entry.symbol.name ? 0 : 20) +

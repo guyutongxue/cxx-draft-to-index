@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useData } from "./dataContext";
 import { resolveReferences } from "./references";
-import { symbolUrl, type IndexedSymbol } from "./symbolIndex";
+import { plainName, symbolUrl, type IndexedSymbol } from "./symbolIndex";
 
 export function SymbolName({ name }: { name: string }) {
   if (!name.includes("⟨")) return name;
-  return name.split(/(⟨[^⟩]+⟩)/).map((part, i) =>
+  return name.split(/⟨([^⟩]+)⟩/).map((part, i) =>
     i % 2 ? (
       <span key={i} className="exposition-only">
         {part}
@@ -33,7 +33,7 @@ export function SymbolLink({
     <Link
       className={className}
       to={symbolUrl(entry, search)}
-      title={entry.qualifiedName}
+      title={plainName(entry.qualifiedName)}
       aria-current={isSelected ? "page" : undefined}
     >
       {children}

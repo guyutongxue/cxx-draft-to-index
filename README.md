@@ -39,9 +39,9 @@ pnpm extract
 Run `pnpm dev` after extraction, or `pnpm build` followed by `pnpm start` for a production preview.
 Search by name or enter a qualified name such as `std::vector::value_type` to include class members.
 
-The JSON and the browser use `⟨name⟩` for exposition-only names and placeholders.
+The JSON uses `⟨name⟩` for exposition-only names and placeholders.
 For example, `⟨some-name⟩` retains the draft's spelling and `int⟨N⟩_t` marks only the placeholder.
-You can omit the brackets when searching. Regenerate older indexes with `pnpm extract`
+The browser shows the marked text in italics without the brackets. Search accepts either spelling. Regenerate older indexes with `pnpm extract`
 because the spelling also affects symbol IDs and bookmarks.
 
 Links in declarations and type information open the corresponding indexed symbol.

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Parameter, TemplateParameter } from "../share/types";
+import { formatRawCode } from "./code";
 import { SymbolBadges } from "./SymbolBadge";
 import { SymbolCard } from "./SymbolCard";
 import { Code, SymbolLink, SymbolName } from "./SymbolName";
@@ -86,7 +87,7 @@ function SymbolHeading({ entry }: { entry: IndexedSymbol }) {
                 >{`${"  ".repeat(i)}template <${s.templateParams.map((p) => p.raw).join(", ")}>\n`}</Code>
               ),
           )}
-          {ns && ns + "::"}
+          {ns && <SymbolName name={ns + "::"} />}
           {chain.slice(0, -1).map((parent) => {
             const s = parent.symbol;
             const args =
@@ -241,12 +242,6 @@ export function SymbolDetail({ entry }: { entry: IndexedSymbol }) {
         </Section>
       )}
 
-      <Section title="Raw Code">
-        <pre className="code-block">
-          <Code entry={entry}>{symbol.raw}</Code>
-        </pre>
-      </Section>
-
       {members.length > 0 && (
         <Section title={`Members (${members.length})`}>
           <div className="member-list">
@@ -256,6 +251,12 @@ export function SymbolDetail({ entry }: { entry: IndexedSymbol }) {
           </div>
         </Section>
       )}
+
+      <Section title="Raw Code">
+        <pre className="code-block">
+          <Code entry={entry}>{formatRawCode(symbol.raw)}</Code>
+        </pre>
+      </Section>
     </article>
   );
 }

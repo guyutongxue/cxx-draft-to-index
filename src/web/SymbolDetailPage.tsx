@@ -9,7 +9,11 @@ export function SymbolDetailPage() {
   const { byPath } = useData();
   const entry = byPath.get(path);
   if (!entry)
-    return <div className="symbol-detail-empty">Symbol not found: {path}</div>;
+    return (
+      <div className="symbol-detail-empty">
+        Symbol not found: <SymbolName name={path} />
+      </div>
+    );
 
   const chain = ancestors(entry);
   return (

@@ -1,3 +1,4 @@
+import { codeTokens } from "./code.ts";
 import {
   ancestors,
   type IndexedSymbol,
@@ -11,9 +12,6 @@ export interface Reference {
   target: IndexedSymbol;
 }
 
-// Keep comments and literals opaque, and treat int⟨N⟩_t as one identifier.
-const TOKEN =
-  /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|::|->|(?:[a-zA-Z_]|⟨[^⟩]+⟩)(?:\w|⟨[^⟩]+⟩)*|\d[\w']*|\S/g;
 const IDENTIFIER = /^[a-zA-Z_⟨]/;
 
 function templateEnds(tokens: RegExpExecArray[]) {
@@ -99,7 +97,7 @@ export function resolveReferences(
   }
 
   const refs: Reference[] = [];
-  const tokens = [...text.matchAll(TOKEN)];
+  const tokens = codeTokens(text);
   const ends = templateEnds(tokens);
 
   // Walk a qualified-id one component at a time. Template arguments are
