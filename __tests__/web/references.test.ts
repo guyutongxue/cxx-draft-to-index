@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { assignSymbolIds } from "../../src/share/symbol_id";
 import type {
   ClassSymbolEntry,
   FunctionSymbolEntry,
@@ -70,7 +71,7 @@ function createIndex(...symbols: SymbolEntry[]) {
   return buildSymbolIndex({
     version: "test",
     generated_at: "",
-    headers: [{ header: "test", symbols }],
+    headers: [{ header: "test", symbols: assignSymbolIds(symbols) }],
   });
 }
 const index = createIndex(
@@ -170,8 +171,8 @@ test("merges headers, prefers definitions and isolates independently built index
     version: "test",
     generated_at: "",
     headers: [
-      { header: "first", symbols: [forward] },
-      { header: "second", symbols: [box] },
+      { header: "first", symbols: assignSymbolIds([forward]) },
+      { header: "second", symbols: assignSymbolIds([box]) },
     ],
   });
   expect(merged.roots).toHaveLength(1);

@@ -332,9 +332,16 @@ body {
 
 .symbol-detail-badges {
   display: flex;
+  align-items: center;
   gap: 6px;
   flex-wrap: wrap;
   margin-top: 8px;
+}
+
+.cppreference-link {
+  margin-inline-start: 4px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .symbol-detail-section {

@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import type { Parameter, TemplateParameter } from "../share/types";
 import { formatRawCode } from "./code";
+import { CppreferenceContext } from "./dataContext";
 import { SymbolBadges } from "./SymbolBadge";
 import { SymbolCard } from "./SymbolCard";
 import { Code, SymbolLink, SymbolName } from "./SymbolName";
@@ -72,6 +73,8 @@ function ParamTable({
 
 function SymbolHeading({ entry }: { entry: IndexedSymbol }) {
   const { symbol, headers } = entry;
+  const links = useContext(CppreferenceContext);
+  const path = entry.parent ? undefined : links[symbol.id];
   const chain = ancestors(entry);
   const ns = namespacePath(chain[0].symbol);
   return (
@@ -120,6 +123,19 @@ function SymbolHeading({ entry }: { entry: IndexedSymbol }) {
           </span>
         ))}
         <SymbolBadges symbol={symbol} />
+        {typeof path === "string" && path.startsWith("cpp/") && (
+          <a
+            className="definition-link cppreference-link"
+            href={
+              "https://en.cppreference.com/w/" +
+              path.split("/").map(encodeURIComponent).join("/")
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            cppreference <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
     </header>
   );

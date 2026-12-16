@@ -1,8 +1,11 @@
-import { computeMemberLocalId, computeSymbolId } from "../share/symbol_id.ts";
-import type { IndexOutput, SymbolEntry } from "../share/types.ts";
+import type {
+  IdentifiedSymbol,
+  IndexOutput,
+  SymbolEntry,
+} from "../share/types.ts";
 
 export interface IndexedSymbol {
-  symbol: SymbolEntry;
+  symbol: IdentifiedSymbol;
   headers: string[];
   path: string;
   qualifiedName: string;
@@ -56,7 +59,7 @@ function collectRoots(data: IndexOutput) {
   const roots = new Map<string, IndexedSymbol>();
   for (const { header, symbols } of data.headers) {
     for (const symbol of symbols) {
-      const path = computeSymbolId(symbol);
+      const path = symbol.id;
       const entry = roots.get(path);
       if (entry) {
         if (!entry.headers.includes(header)) entry.headers.push(header);
@@ -132,18 +135,11 @@ export function buildSymbolIndex(data: IndexOutput) {
       const inner = newScope(scope);
       scopes.set(entry, inner);
       for (const member of symbol.members ?? []) {
-        // Constraints are absent from the shared ID. Keep every constrained
-        // overload addressable without changing existing unambiguous URLs.
-        const id =
-          computeMemberLocalId(member) || member.raw.replaceAll("/", "／");
-        const base = entry.path + "/" + id;
-        let path = base;
-        for (let n = 2; byPath.has(path); n++) path = base + "~" + n;
         const child: IndexedSymbol = {
           symbol: member,
           parent: entry,
           headers: entry.headers,
-          path,
+          path: member.id,
           qualifiedName: entry.qualifiedName + "::" + displayName(member),
           members: [],
           hasOverloads: false,
