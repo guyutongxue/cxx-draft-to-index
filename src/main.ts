@@ -1,6 +1,7 @@
 import type { HeaderIndex, IndexOutput, SymbolEntry } from "./share/types.ts";
 import { loadAllTexFiles, extractHeaderSynopses } from "./latex.ts";
 import { preprocessHeader, parseCodeblock } from "./cxx/index.ts";
+import { assignSymbolIds } from "./share/symbol_id.ts";
 import { mergeSymbols } from "./merge.ts";
 import { topologicalSort } from "./sort.ts";
 import assert from "node:assert";
@@ -56,7 +57,10 @@ async function main() {
     const mergedSymbols = mergeSymbols(headerSymbols);
     console.log(`Merged -> ${mergedSymbols.length} symbols`);
     assert(mergedSymbols.length <= headerSymbols.length);
-    parsedHeaders.push({ header: h.headerName, symbols: mergedSymbols });
+    parsedHeaders.push({
+      header: h.headerName,
+      symbols: assignSymbolIds(mergedSymbols),
+    });
   }
 
   const output: IndexOutput = {

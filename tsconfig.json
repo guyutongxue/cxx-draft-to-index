@@ -28,11 +28,7 @@
     "output.d.ts"
   ],
   "exclude": [
-    "src/web"
+    "src/web",
+    "__tests__/web"
   ],
-  "references": [
-    {
-      "path": "./tsconfig.web.json"
-    }
-  ]
 }

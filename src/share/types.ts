@@ -284,9 +284,15 @@ export interface SymbolTableEntry {
   header: string;
 }
 
+export type IdentifiedSymbol<T extends SymbolEntry = SymbolEntry> = {
+  [K in keyof T]: K extends "members"
+    ? IdentifiedSymbol<ClassMemberEntry>[] | null
+    : T[K];
+} & { id: string };
+
 export interface HeaderIndex {
   header: string;
-  symbols: SymbolEntry[];
+  symbols: IdentifiedSymbol[];
 }
 
 export interface IndexOutput {
