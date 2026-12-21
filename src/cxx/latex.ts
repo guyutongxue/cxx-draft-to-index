@@ -22,7 +22,7 @@ const EXPOSITION_COMMAND =
 const LATEX_BRACED: [RegExp, string][] = [
   // as-is replacement with LaTeX labels
   [/^\\libmacro\{([^}]+)\}$/g, "$1"],
-  [/^\\defnlibxname\{([^}]+)\}$/g, "$1"],
+  [/^\\defnlibxname\{([^}]+)\}$/g, "__$1"],
   [/^\\libglobal\{([^}]+)\}$/g, "$1"],
   [/^\\global\{([^}]+)\}$/g, "$1"],
   [/^\\deflibconcept\{([^}]+)\}$/g, "$1"],

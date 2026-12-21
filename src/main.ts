@@ -72,7 +72,7 @@ async function main() {
   const outputPath = path.join(import.meta.dirname, "..", OUTPUT_FILE);
 
   await mkdir(path.dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, JSON.stringify(output, null, 2));
+  await writeFile(outputPath, JSON.stringify(output));
   const totalSymbols = output.headers.reduce(
     (sum, h) => sum + h.symbols.length,
     0,
