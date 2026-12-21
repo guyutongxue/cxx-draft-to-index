@@ -1,33 +1,27 @@
-import { type SubmitEvent, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 
 export function SearchBar() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const query = searchParams.get("q") ?? "";
-    if (inputRef.current) {
-      inputRef.current.value = query;
-    }
-  }, []);
-
-  const handleSubmit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const query = inputRef.current?.value ?? "";
-    if (query) {
-      setSearchParams({ q: query }, { replace: true });
-    } else {
-      setSearchParams({}, { replace: true });
-    }
-  };
-
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
   return (
-    <form className="search-bar" onSubmit={handleSubmit}>
+    <form
+      className="search-bar"
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const q = String(
+          new FormData(event.currentTarget).get("q") ?? "",
+        ).trim();
+        setParams(q ? { q } : {}, { replace: true });
+      }}
+    >
       <input
-        ref={inputRef}
-        type="text"
-        placeholder='Search symbols by name (e.g. "vector", "begin", "is_same")'
+        key={query}
+        name="q"
+        defaultValue={query}
+        type="search"
+        aria-label="Search symbols"
+        placeholder="Search names, e.g. std::vector"
         autoFocus
       />
       <button type="submit">Search</button>

@@ -10,19 +10,19 @@ export default defineConfig({
     {
       name: "serve-std-index",
       configureServer(server) {
-        server.middlewares.use("/std-index.json", (_req, res) => {
-          try {
-            const data = readFileSync(
-              path.resolve(import.meta.dirname, "dist/std-index.json"),
-              "utf-8",
-            );
+        for (const file of ["std-index.json", "link-map.json"]) {
+          server.middlewares.use("/" + file, (_req, res) => {
             res.setHeader("Content-Type", "application/json");
-            res.end(data);
-          } catch {
-            res.statusCode = 404;
-            res.end("{}");
-          }
-        });
+            try {
+              res.end(
+                readFileSync(path.resolve(import.meta.dirname, "dist", file)),
+              );
+            } catch {
+              if (file === "std-index.json") res.statusCode = 404;
+              res.end("{}");
+            }
+          });
+        }
       },
     },
   ],

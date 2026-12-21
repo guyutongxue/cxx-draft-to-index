@@ -15,18 +15,19 @@
   },
   "scripts": {
     "extract": "node src/main.ts",
-    "link-map": "node src/link-map.ts",
-    "build": "rimraf dist && pnpm extract && vite build",
+    "pack:index": "node src/packIndex.ts",
+    "build": "rimraf dist && pnpm extract && node src/cppreference/main.ts --web-build && vite build",
     "dev": "vite",
     "start": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "cppreference": "pnpm extract && node --env-file-if-exists=.env src/cppreference/main.ts"
   },
   "devDependencies": {
-    "@gytx/cppreference-index": "^0.1.17",
     "@types/node": "^25.9.1",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",
+    "entities": "^6.0.1",
     "remeda": "^2.34.0",
     "rimraf": "^6.1.3"
   },
