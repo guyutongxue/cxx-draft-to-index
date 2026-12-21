@@ -15,6 +15,7 @@
   },
   "scripts": {
     "extract": "node src/main.ts",
+    "pack:index": "node src/packIndex.ts",
     "build": "rimraf dist && pnpm extract && node src/cppreference/main.ts --web-build && vite build",
     "dev": "vite",
     "start": "vite preview",

@@ -93,6 +93,22 @@ partial class template specializations, and deduction guides. These filters
 leave the map intact. The comparison requires a unique path from each source
 and uses the recorded index path before following redirects.
 
+## Packaging the index
+
+Run `pnpm cppreference` or `pnpm build` to generate both JSON files. A build
+without a cached cppreference snapshot produces an empty link map.
+
+```bash
+pnpm pack:index          # 0.1.YYYYMMDD using the local date
+pnpm pack:index 0.2.0    # Explicit version
+```
+
+This packs the existing files into `dist/gytx-ai-slops-cxx-draft-index-<version>.tgz`
+without regenerating or publishing them. After installation, load the two files
+from `@gytx-ai-slops/cxx-draft-index/std-index.json` and
+`@gytx-ai-slops/cxx-draft-index/link-map.json`. The package root also resolves
+to `std-index.json`.
+
 ## License
 
 Apache-2.0
